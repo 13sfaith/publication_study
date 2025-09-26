@@ -129,15 +129,15 @@ def main():
         merged = merged.dropna(subset=["population"])
         merged["population"] = merged["population"].astype(int)
 
-        # percentage = (citable_documents / population) * 100
+        # per million = (citable_documents / population) * 1,000,000
         merged["citable_percent_of_population"] = (
-            merged["citable_documents"] / merged["population"] * 100.0
+            merged["citable_documents"] / merged["population"] * 1_000_000
         )
 
         # round for display; keep a non-rounded copy if you want by removing the round
         merged["citable_percent_of_population"] = merged[
             "citable_percent_of_population"
-        ].round(6)
+        ].round(2)
 
         out_df = merged[
             ["year", "citable_documents", "population", "citable_percent_of_population"]
@@ -149,18 +149,20 @@ def main():
     print("\n=== As JSON array ===")
     print(out_df.to_dict(orient="records"))
 
+    file_name = ""
     if do_plot:
         if as_percent:
             ax = out_df.plot(
                 x="year", y="citable_percent_of_population", kind="bar", legend=False
             )
-            ax.set_ylabel("Citable Documents (% of population)")
+            ax.set_ylabel("Citable Documents per Million People")
+            file_name = "citeable_documents_per_year_per_million_people.png"
         else:
             ax = out_df.plot(x="year", y="citable_documents", kind="bar", legend=False)
             ax.set_ylabel("Citable Documents")
+            file_name = "citeable_documents_per_year.png"
         plt.tight_layout()
-        plt.show()
-
+        plt.savefig(file_name, dpi=600, bbox_inches="tight")
 
 if __name__ == "__main__":
     main()
