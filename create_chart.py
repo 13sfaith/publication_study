@@ -3,10 +3,9 @@
 Sum 'Citable documents' for every file in ./data and group by year.
 
 Usage:
-    python sum_citable_by_year.py [data_dir] [--plot]
+    python sum_citable_by_year.py [--plot]
 
 Options:
-    data_dir  Directory with data files (.xlsx, .xls, .csv). Defaults to ./data
     --plot    Show a bar chart of citable documents by year.
 
 - Infers the year from any 4-digit number in the filename.
@@ -46,21 +45,16 @@ def read_any(path: Path) -> pd.DataFrame:
 
 def main():
     args = sys.argv[1:]
-    data_dir = Path("./data/paper_data")
+    paper_data_dir = Path("./data/paper_data")
     do_plot = False
     for arg in args:
         if arg == "--plot":
             do_plot = True
-        else:
-            data_dir = Path(arg)
-
-    if not data_dir.exists():
-        raise SystemExit(f"Data directory not found: {data_dir}")
 
     totals = []
-    files = sorted([p for p in data_dir.iterdir() if p.is_file() and p.suffix.lower() in (".xlsx", ".xls", ".csv")])
+    files = sorted([p for p in paper_data_dir.iterdir() if p.is_file() and p.suffix.lower() in (".xlsx", ".xls", ".csv")])
     if not files:
-        raise SystemExit(f"No data files found in {data_dir}")
+        raise SystemExit(f"No data files found in {paper_data_dir}")
 
     for path in files:
         try:
